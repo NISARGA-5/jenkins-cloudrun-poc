@@ -6,7 +6,7 @@ app = Flask(__name__)
 def home():
     return """
     <h1>Jenkins CI/CD PoC</h1>
-    <p>Application deployed successfully to Cloud Run.</p>
+    <p>Application deployed successfully to Cloud Run(v2).</p>
     """
 
 @app.route("/health")
