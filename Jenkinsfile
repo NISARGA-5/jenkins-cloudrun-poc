@@ -5,34 +5,38 @@ pipeline {
         PROJECT_ID = 'nisarga-505804'
         REGION = 'us-central1'
         REPOSITORY = 'jenkins-images'
-        IMAGE_NAME = 'jenkins-cloudrun-poc'
-        SERVICE_NAME = 'jenkins-cloudrun-poc'
-        IMAGE_URI = "${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/${IMAGE_NAME}:${BUILD_NUMBER}"
+        IMAGE = 'jenkins-cloudrun-poc'
+        SERVICE = 'jenkins-cloudrun-poc'
     }
 
     stages {
 
-        }
-
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t $IMAGE_URI .'
+                sh '''
+                    docker build \
+                      -t ${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/${IMAGE}:${BUILD_NUMBER} .
+                '''
             }
         }
 
         stage('Push to Artifact Registry') {
             steps {
-                sh 'gcloud auth configure-docker ${REGION}-docker.pkg.dev --quiet'
-                sh 'docker push $IMAGE_URI'
+                sh '''
+                    gcloud auth configure-docker ${REGION}-docker.pkg.dev --quiet
+
+                    docker push \
+                      ${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/${IMAGE}:${BUILD_NUMBER}
+                '''
             }
         }
 
         stage('Deploy to Cloud Run') {
             steps {
                 sh '''
-                    gcloud run deploy $SERVICE_NAME \
-                      --image $IMAGE_URI \
-                      --region $REGION \
+                    gcloud run deploy ${SERVICE} \
+                      --image ${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/${IMAGE}:${BUILD_NUMBER} \
+                      --region ${REGION} \
                       --platform managed \
                       --allow-unauthenticated
                 '''
